@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\EquipoController;
 use App\Http\Controllers\Api\V1\SolicitanteController;
+use App\Http\Controllers\Api\V1\PrestamoController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -13,6 +14,17 @@ Route::prefix('v1')->group(function () {
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::post('auth/logout', [AuthController::class, 'logout']);
 
+        // Préstamos: lectura todos los roles
+Route::get('prestamos', [PrestamoController::class, 'index']);
+Route::get('prestamos/{prestamo}', [PrestamoController::class, 'show'])->whereNumber('prestamo');
+Route::get('prestamos/{prestamo}/foto/{tipo}', [PrestamoController::class, 'foto'])
+    ->whereNumber('prestamo')->whereIn('tipo', ['salida', 'devolucion']);
+
+// Registrar y devolver: administrador y laboratorista
+Route::middleware('rol:administrador,laboratorista')->group(function () {
+    Route::post('prestamos', [PrestamoController::class, 'store']);
+    Route::post('prestamos/{prestamo}/devolucion', [PrestamoController::class, 'devolver'])->whereNumber('prestamo');
+});
         // Lectura: todos los roles
         Route::get('equipos', [EquipoController::class, 'index']);
         Route::get('equipos/{equipo}', [EquipoController::class, 'show']);
