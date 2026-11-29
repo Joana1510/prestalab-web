@@ -24,6 +24,9 @@
                     <x-nav-link :href="route('solicitantes.index')" :active="request()->routeIs('solicitantes.*')">
                         Solicitantes
                     </x-nav-link>
+                    <x-nav-link :href="route('reportes.index')" :active="request()->routeIs('reportes.*')">
+    Reportes
+</x-nav-link>
                 </div>
             </div>
 
@@ -88,6 +91,9 @@
             <x-responsive-nav-link :href="route('solicitantes.index')" :active="request()->routeIs('solicitantes.*')">
                 Solicitantes
             </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('reportes.index')" :active="request()->routeIs('reportes.*')">
+    Reportes
+</x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->
