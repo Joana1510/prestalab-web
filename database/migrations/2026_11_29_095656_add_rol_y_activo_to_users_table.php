@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->string('rol', 20)->default('consulta')->after('password');
+            $table->boolean('activo')->default(true)->after('rol');
+            $table->string('google_id')->nullable()->unique()->after('activo'); // para Socialite (Fase 5)
+            $table->index('rol');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropIndex(['rol']);
+            $table->dropColumn(['rol', 'activo', 'google_id']);
+        });
+    }
+};
