@@ -61,9 +61,34 @@ class Prestamo extends Model
         return $query->whereIn('estatus', [self::ACTIVO, self::VENCIDO]);
     }
 
+    public function estaAbierto(): bool
+    {
+        return in_array($this->estatus, [self::ACTIVO, self::VENCIDO], true);
+    }
+
     public function estaVencido(): bool
     {
-        return in_array($this->estatus, [self::ACTIVO, self::VENCIDO])
-            && $this->fecha_limite->isPast();
+        return $this->estaAbierto() && $this->fecha_limite->isPast();
+    }
+
+    /** Estatus real aunque el comando programado aún no haya corrido. */
+    public function estatusActual(): string
+    {
+        return ($this->estatus === self::ACTIVO && $this->fecha_limite->isPast())
+            ? self::VENCIDO
+            : $this->estatus;
+    }
+
+    /** Pasa a "vencido" todo préstamo activo con hora límite pasada. Devuelve cuántos cambió. */
+    public static function marcarVencidos(): int
+    {
+        return self::where('estatus', self::ACTIVO)
+            ->where('fecha_limite', '<', now())
+            ->update(['estatus' => self::VENCIDO]);
+    }
+
+    public static function generarFolio(int $id): string
+    {
+        return 'P-'.str_pad((string) $id, 6, '0', STR_PAD_LEFT);
     }
 }
