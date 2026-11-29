@@ -15,11 +15,16 @@ class RolMiddleware
         $user = $request->user();
 
         if (! $user) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'No autenticado.'], 401);
+            }
             return redirect()->route('login');
         }
 
-        // Cuenta desactivada: se cierra la sesión
         if (! $user->activo) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Cuenta desactivada.'], 403);
+            }
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -29,6 +34,9 @@ class RolMiddleware
         }
 
         if ($roles && ! in_array($user->rol, $roles, true)) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'No tienes permiso para esta acción.'], 403);
+            }
             abort(403, 'No tienes permiso para realizar esta acción.');
         }
 
