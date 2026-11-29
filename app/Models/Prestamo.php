@@ -78,6 +78,14 @@ class Prestamo extends Model
             ? self::VENCIDO
             : $this->estatus;
     }
+    public function up(): void
+{
+    Schema::table('prestamos', fn (Blueprint $t) => $t->timestamp('aviso_enviado_at')->nullable());
+}
+public function down(): void
+{
+    Schema::table('prestamos', fn (Blueprint $t) => $t->dropColumn('aviso_enviado_at'));
+}
 
     /** Pasa a "vencido" todo préstamo activo con hora límite pasada. Devuelve cuántos cambió. */
     public static function marcarVencidos(): int
